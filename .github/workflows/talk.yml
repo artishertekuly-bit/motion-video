@@ -61,6 +61,28 @@ jobs:
           grep -v -i '^gradio' requirements.txt > req.txt
           pip install -r req.txt
           pip install numpy==1.23.4
+          # Ескі torch .so файлдарында «executable stack» белгісі бар — жаңа glibc оны жүктемейді. Белгіні алып тастаймыз.
+          python - <<'PY'
+          import glob, os, struct, site
+          n = 0
+          for sp in site.getsitepackages():
+              for so in glob.glob(os.path.join(sp, "**", "*.so*"), recursive=True):
+                  with open(so, "r+b") as f:
+                      h = f.read(64)
+                      if h[:4] != b"\x7fELF" or h[4] != 2:
+                          continue
+                      phoff, = struct.unpack_from("<Q", h, 32)
+                      phentsize, phnum = struct.unpack_from("<HH", h, 54)
+                      for i in range(phnum):
+                          off = phoff + i * phentsize
+                          f.seek(off)
+                          ptype, flags = struct.unpack("<II", f.read(8))
+                          if ptype == 0x6474E551 and flags & 1:
+                              f.seek(off + 4)
+                              f.write(struct.pack("<I", flags & ~1))
+                              n += 1
+          print("cleared execstack:", n)
+          PY
           pip list | grep -i -E "torch|numpy|basicsr|gfpgan|facexlib|librosa|kornia"
 
       - name: Download models

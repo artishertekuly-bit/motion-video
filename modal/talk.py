@@ -62,6 +62,29 @@ def talk(img: bytes, wav: bytes, size: str = "512", enhancer: bool = True, still
     return open("/tmp/res.mp4", "rb").read()
 
 
+@app.function(cpu=8, memory=4096, timeout=3600)
+def key(mp4: bytes, color: str = "0x327ED2", w: int = 600, h: int = 800, bitrate: str = "700k") -> bytes:
+    """Көк фонды мөлдір етеді → VP9 + alpha WebM (Remotion OffthreadVideo transparent)."""
+    import subprocess
+
+    open("/tmp/k.mp4", "wb").write(mp4)
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", "/tmp/k.mp4", "-an", "-vf",
+         f"scale={w}:{h}:flags=lanczos,chromakey={color}:0.13:0.06,despill=type=blue",
+         "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-b:v", bitrate, "-maxrate", bitrate, "-bufsize", "2M", "-auto-alt-ref", "0",
+         "-deadline", "good", "-cpu-used", "4", "-row-mt", "1", "-threads", "8", "/tmp/k.webm"],
+        check=True,
+    )
+    return open("/tmp/k.webm", "rb").read()
+
+
+@app.local_entrypoint()
+def rekey(src: str, webm: str, bitrate: str = "700k"):
+    """Дайын mp4-тен WebM-ді қайта жасау: python -m modal run modal/talk.py::rekey --src ... --webm ..."""
+    open(webm, "wb").write(key.remote(open(src, "rb").read(), bitrate=bitrate))
+    print("saved", webm)
+
+
 def split_wav(path: str, chunk: float):
     """16 кГц моно wav-ты үнсіз жерлерден бөледі; әр бөлік 640 үлгіге (0,04 с) еселі."""
     import array, wave
@@ -96,7 +119,7 @@ def split_wav(path: str, chunk: float):
 
 @app.local_entrypoint()
 def main(image: str, audio: str, out: str, chunk: float = 8.0, size: str = "512", enhancer: bool = True,
-         still: bool = True, batch: int = 8):
+         still: bool = True, batch: int = 8, webm: str = ""):
     import os, subprocess, tempfile, time
 
     t0 = time.time()
@@ -115,3 +138,6 @@ def main(image: str, audio: str, out: str, chunk: float = 8.0, size: str = "512"
             f.write(f"file '{p}'\n")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out], check=True)
     print(f"saved {out}  total wall seconds: {time.time() - t0:.0f}", flush=True)
+    if webm:
+        open(webm, "wb").write(key.remote(open(out, "rb").read()))
+        print(f"saved {webm}  total wall seconds: {time.time() - t0:.0f}", flush=True)

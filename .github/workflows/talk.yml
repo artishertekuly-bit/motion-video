@@ -1,0 +1,120 @@
+# Сөйлейтін бас: фото + дауыс → ерні қозғалатын видео (SadTalker, тегін, CPU).
+# Іске қосу: gh workflow run talk.yml -f request_id=... -f image=public/sabak/teacher.jpg -f audio=public/sabak/t01.mp3 -f name=teacher-t01
+name: Talk
+
+run-name: "talk ${{ inputs.name }} · ${{ inputs.request_id }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id: { description: "Іске қосу id", required: true, type: string }
+      image: { description: "Фото жолы (репо ішінде)", required: true, type: string }
+      audio: { description: "Дауыс жолы (репо ішінде)", required: true, type: string }
+      name: { description: "Нәтиже аты", required: true, type: string }
+      size: { description: "256 немесе 512", required: false, type: string, default: "512" }
+      still: { description: "Басты аз қозғалту (--still)", required: false, type: boolean, default: true }
+      enhancer: { description: "GFPGAN арқылы бетті анықтау", required: false, type: boolean, default: true }
+      key_color: { description: "Хромакей түсі (фон)", required: false, type: string, default: "0x327ED2" }
+
+permissions:
+  contents: read
+
+jobs:
+  talk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+
+      - name: Setup FFmpeg
+        uses: FedericoCarboni/setup-ffmpeg@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Clone SadTalker
+        run: git clone --depth 1 https://github.com/OpenTalker/SadTalker.git st
+
+      - name: Cache models
+        uses: actions/cache@v4
+        with:
+          path: |
+            st/checkpoints
+            st/gfpgan/weights
+          key: sadtalker-models-v1
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: sadtalker-pip-v1
+
+      - name: Install
+        working-directory: st
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade "pip<24.1"
+          pip install torch==1.12.1+cpu torchvision==0.13.1+cpu torchaudio==0.12.1 --extra-index-url https://download.pytorch.org/whl/cpu
+          grep -v -i '^gradio' requirements.txt > req.txt
+          pip install -r req.txt
+          pip install numpy==1.23.4
+          pip list | grep -i -E "torch|numpy|basicsr|gfpgan|facexlib|librosa|kornia"
+
+      - name: Download models
+        working-directory: st
+        run: |
+          set -euo pipefail
+          mkdir -p checkpoints gfpgan/weights
+          R=https://github.com/OpenTalker/SadTalker/releases/download/v0.0.2-rc
+          for f in mapping_00109-model.pth.tar mapping_00229-model.pth.tar SadTalker_V0.0.2_256.safetensors SadTalker_V0.0.2_512.safetensors; do
+            [[ -s checkpoints/$f ]] || wget -q -O checkpoints/$f $R/$f
+          done
+          get() { [[ -s gfpgan/weights/$2 ]] || wget -q -O gfpgan/weights/$2 "$1"; }
+          get https://github.com/xinntao/facexlib/releases/download/v0.1.0/alignment_WFLW_4HG.pth alignment_WFLW_4HG.pth
+          get https://github.com/xinntao/facexlib/releases/download/v0.1.0/detection_Resnet50_Final.pth detection_Resnet50_Final.pth
+          get https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.4.pth GFPGANv1.4.pth
+          get https://github.com/xinntao/facexlib/releases/download/v0.2.2/parsing_parsenet.pth parsing_parsenet.pth
+          ls -la checkpoints gfpgan/weights
+
+      - name: Generate
+        working-directory: st
+        env:
+          IMG: ${{ inputs.image }}
+          AUD: ${{ inputs.audio }}
+          NAME: ${{ inputs.name }}
+          SIZE: ${{ inputs.size }}
+          STILL: ${{ inputs.still }}
+          ENH: ${{ inputs.enhancer }}
+          KEY: ${{ inputs.key_color }}
+        run: |
+          set -euo pipefail
+          [[ "$NAME" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "bad name"; exit 1; }
+          [[ "$SIZE" =~ ^(256|512)$ ]] || { echo "bad size"; exit 1; }
+          [[ "$KEY" =~ ^0x[0-9A-Fa-f]{6}$ ]] || { echo "bad key"; exit 1; }
+          [[ "$IMG" =~ ^[A-Za-z0-9/._-]+$ && "$AUD" =~ ^[A-Za-z0-9/._-]+$ ]] || { echo "bad path"; exit 1; }
+          ffmpeg -v error -y -i "../$AUD" -ar 16000 -ac 1 in.wav
+          args=(--driven_audio in.wav --source_image "../$IMG" --result_dir out --size "$SIZE" --preprocess full --cpu)
+          [[ "$STILL" == "true" ]] && args+=(--still)
+          [[ "$ENH" == "true" ]] && args+=(--enhancer gfpgan)
+          start=$(date +%s)
+          python inference.py "${args[@]}"
+          echo "seconds: $(( $(date +%s) - start ))"
+          mkdir -p ../result
+          src=$(ls -t $(find out -name '*.mp4' ! -name '*##*') | head -1)
+          echo "src: $src"
+          # Дыбыссыз 25 к/с MP4 және фоны мөлдір WebM (VP9 + alpha)
+          ffmpeg -v error -y -i "$src" -an -c:v libx264 -crf 16 -pix_fmt yuv420p "../result/$NAME.mp4"
+          ffmpeg -v error -y -i "$src" -an -vf "chromakey=$KEY:0.13:0.06,despill=type=blue" \
+            -c:v libvpx-vp9 -pix_fmt yuva420p -b:v 4M -auto-alt-ref 0 "../result/$NAME.webm"
+          ffmpeg -v error -y -i "../result/$NAME.mp4" -vf "fps=2,scale=240:-1,tile=8x4:padding=4:color=white" "../result/$NAME-sheet-%02d.png"
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of compact ../result/$NAME.mp4
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: talk-${{ inputs.request_id }}
+          path: result/
+          retention-days: 7
+          if-no-files-found: error

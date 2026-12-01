@@ -1,9 +1,12 @@
 # Modal GPU: фото + дауыс → ерні қозғалатын видео (SadTalker).
+# Дауыс үнсіз жерлерден ~CHUNK секундтық бөліктерге бөлінеді, бөліктер бірнеше видеокартада қатар жасалады,
+# сосын біріктіріледі. Бөлік ұзындығы 0,04 с-қа (25 к/с бір кадр) еселі — ерін синхроны жылжымайды.
 #   python -m modal run modal/talk.py --image public/sabak/teacher.jpg --audio public/sabak/t01.mp3 --out ../../materials/sabak/test/teacher-t01.mp4
 import modal
 
 R = "https://github.com/OpenTalker/SadTalker/releases/download/v0.0.2-rc"
 FX = "https://github.com/xinntao/facexlib/releases/download"
+GPU = "L4"
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
@@ -29,34 +32,86 @@ image = (
         "&& wget -q https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.4.pth "
         f"&& wget -q {FX}/v0.2.2/parsing_parsenet.pth",
     )
+    # Бетті анықтағыш бүкіл суретті 2 есе үлкейтпесін (уақыттың көбі сонда кететін)
+    .run_commands("grep -n 'upscale' /st/src/utils/face_enhancer.py; sed -i 's/upscale=2/upscale=1/g' /st/src/utils/face_enhancer.py")
 )
 
 app = modal.App("sabak-talk", image=image)
 
 
-@app.function(gpu="T4", timeout=3600)
-def talk(img: bytes, aud: bytes, size: str = "512", enhancer: bool = True, still: bool = True) -> bytes:
+@app.function(gpu=GPU, timeout=3600)
+def talk(img: bytes, wav: bytes, size: str = "512", enhancer: bool = True, still: bool = True, batch: int = 8) -> bytes:
     import glob, os, subprocess, time
 
     t0 = time.time()
     open("/tmp/in.jpg", "wb").write(img)
-    open("/tmp/in.mp3", "wb").write(aud)
-    subprocess.run("ffmpeg -v error -y -i /tmp/in.mp3 -ar 16000 -ac 1 /tmp/in.wav", shell=True, check=True)
+    open("/tmp/in.wav", "wb").write(wav)
     args = ["python", "inference.py", "--driven_audio", "/tmp/in.wav", "--source_image", "/tmp/in.jpg",
-            "--result_dir", "/tmp/out", "--size", size, "--preprocess", "full"]
+            "--result_dir", "/tmp/out", "--size", size, "--preprocess", "full", "--batch_size", str(batch)]
     if still:
         args.append("--still")
     if enhancer:
         args += ["--enhancer", "gfpgan"]
     subprocess.run(args, check=True, cwd="/st")
     src = max([m for m in glob.glob("/tmp/out/**/*.mp4", recursive=True) if "##" not in m], key=os.path.getmtime)
-    subprocess.run(f"ffmpeg -v error -y -i '{src}' -an -c:v libx264 -crf 15 -pix_fmt yuv420p /tmp/res.mp4", shell=True, check=True)
-    print(f"generate seconds: {time.time() - t0:.0f}", flush=True)
+    subprocess.run(
+        f"ffmpeg -v error -y -i '{src}' -an -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -r 25 -c:v libx264 -crf 15 -pix_fmt yuv420p /tmp/res.mp4",
+        shell=True, check=True,
+    )
+    print(f"chunk generate seconds: {time.time() - t0:.0f}", flush=True)
     return open("/tmp/res.mp4", "rb").read()
 
 
+def split_wav(path: str, chunk: float):
+    """16 кГц моно wav-ты үнсіз жерлерден бөледі; әр бөлік 640 үлгіге (0,04 с) еселі."""
+    import array, wave
+
+    with wave.open(path, "rb") as w:
+        sr = w.getframerate()
+        data = array.array("h", w.readframes(w.getnframes()))
+    F = 640  # бір кадр = 0,04 с
+    nfr = len(data) // F
+    energy = [sum(abs(x) for x in data[i * F:(i + 1) * F]) for i in range(nfr)]
+    cuts, start = [0], 0
+    per = int(chunk * 25)
+    while nfr - start > per * 1.3:
+        lo, hi = start + int(per * 0.7), start + per
+        best = min(range(lo, hi), key=lambda i: energy[i])
+        cuts.append(best)
+        start = best
+    cuts.append(nfr)
+    parts = []
+    for a, b in zip(cuts, cuts[1:]):
+        import io
+
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as o:
+            o.setnchannels(1)
+            o.setsampwidth(2)
+            o.setframerate(sr)
+            o.writeframes(data[a * F:b * F].tobytes())
+        parts.append(buf.getvalue())
+    return parts, cuts
+
+
 @app.local_entrypoint()
-def main(image: str, audio: str, out: str, size: str = "512", enhancer: bool = True, still: bool = True):
-    data = talk.remote(open(image, "rb").read(), open(audio, "rb").read(), size, enhancer, still)
-    open(out, "wb").write(data)
-    print("saved", out, len(data))
+def main(image: str, audio: str, out: str, chunk: float = 8.0, size: str = "512", enhancer: bool = True,
+         still: bool = True, batch: int = 8):
+    import os, subprocess, tempfile, time
+
+    t0 = time.time()
+    tmp = tempfile.mkdtemp()
+    wav = os.path.join(tmp, "in.wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", audio, "-ar", "16000", "-ac", "1", wav], check=True)
+    parts, cuts = split_wav(wav, chunk)
+    print(f"{len(parts)} chunks, cut frames: {cuts}", flush=True)
+    img = open(image, "rb").read()
+    results = list(talk.starmap([(img, p, size, enhancer, still, batch) for p in parts]))
+    lst = os.path.join(tmp, "list.txt")
+    with open(lst, "w") as f:
+        for i, r in enumerate(results):
+            p = os.path.join(tmp, f"c{i:03d}.mp4")
+            open(p, "wb").write(r)
+            f.write(f"file '{p}'\n")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out], check=True)
+    print(f"saved {out}  total wall seconds: {time.time() - t0:.0f}", flush=True)

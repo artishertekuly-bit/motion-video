@@ -1,5 +1,5 @@
-﻿// РњТ±Т“Р°Р»С–РјРЅС–ТЈ СЃР°Р±Р°Т›-РїСЂРµР·РµРЅС‚Р°С†РёСЏСЃС‹: Р°Т› СЃР»Р°Р№Рґ, 4 РЅУ©РјС–СЂР»С– РєР°СЂС‚РѕС‡РєР°, РѕТЈ Р¶Р°Т› С‚У©РјРµРЅРґРµ СЃУ©Р№Р»РµР№С‚С–РЅ РјТ±Т“Р°Р»С–Рј,
-// Р°СЃС‚С‹РЅРґР° Т›Р°Р·Р°Т›С€Р° СЃСѓР±С‚РёС‚СЂ (Р°Р№С‚С‹Р»С‹Рї Р¶Р°С‚Т›Р°РЅ СЃУ©Р· РєУ©РєРїРµРЅ). РўРµСЃС‚: 9-С‚Р°Т›С‹СЂС‹РїС‚С‹ТЈ РєС–СЂС–СЃРїРµСЃС–, ~15 СЃ.
+// Мұғалімнің сабақ-презентациясы: ақ слайд, 4 нөмірлі карточка, оң жақ төменде сөйлейтін мұғалім,
+// астында қазақша субтитр (айтылып жатқан сөз көкпен). Тест: 9-тақырыптың кіріспесі, ~15 с.
 import { loadFont } from "@remotion/google-fonts/Inter";
 import React from "react";
 import {
@@ -23,12 +23,12 @@ const AUDIO_END = 15.2;
 const TOTAL = Math.ceil((AUDIO_END + 0.6) * FPS);
 const BLUE = "#1A5FC8";
 const INK = "#1D2433";
-const TEACHER_VIDEO = false; // false вЂ” Р±Т±Р»С‚С‚Р°РЅ РІРёРґРµРѕ РєРµР»РіРµРЅС€Рµ С„РѕС‚Рѕ
+const TEACHER_VIDEO = true; // false — бұлттан видео келгенше фото
 
 type W = { word: string; start: number; end: number };
-const W_ALL = (words as W[]).filter((w) => !/^[вЂ”вЂ“-]+$/.test(w.word));
+const W_ALL = (words as W[]).filter((w) => !/^[—–-]+$/.test(w.word));
 
-// РЎУ©Р·РґРµСЂРґС– СЃСѓР±С‚РёС‚СЂ Р¶РѕР»РґР°СЂС‹РЅР° Р±У©Р»Сѓ: С‚С‹РЅС‹СЃ Р±РµР»РіС–СЃС–РЅРґРµ РЅРµРјРµСЃРµ 6 СЃУ©Р·РґРµ ТЇР·С–Р»РµРґС–
+// Сөздерді субтитр жолдарына бөлу: тыныс белгісінде немесе 6 сөзде үзіледі
 const chunks: W[][] = [];
 {
   let cur: W[] = [];
@@ -43,8 +43,8 @@ const chunks: W[][] = [];
 }
 
 const tOf = (re: RegExp) => W_ALL.find((w) => re.test(w.word))?.start ?? 99;
-// РљР°СЂС‚РѕС‡РєР° Т›Р°Р№ СЃУ™С‚С‚Рµ В«Р±РµР»СЃРµРЅРґС–В» Р±РѕР»Р°РґС‹ (РґР°СѓС‹СЃРїРµРЅ СЃРёРЅС…СЂРѕРЅ)
-const CARD_T = [tOf(/^С‚ТЇСЃС–Рј/i), tOf(/^РїР°Р№РґР°РЅС‹ТЈ/i), tOf(/^СЂРµРЅС‚Р°Р±РµР»СЊ/i), tOf(/^Р·Р°Р»Р°Р»СЃС‹Р·/i)];
+// Карточка қай сәтте «белсенді» болады (дауыспен синхрон)
+const CARD_T = [tOf(/^түсім/i), tOf(/^пайданың/i), tOf(/^рентабель/i), tOf(/^залалсыз/i)];
 
 const Icon: React.FC<{ i: number }> = ({ i }) => {
   const p = { fill: "none", stroke: BLUE, strokeWidth: 4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -87,7 +87,7 @@ const Icon: React.FC<{ i: number }> = ({ i }) => {
   );
 };
 
-const CARDS = ["РўТЇСЃС–Рј, С‚Р°Р±С‹СЃ\nР¶У™РЅРµ РїР°Р№РґР°", "Р–Р°Р»РїС‹, РѕРїРµСЂР°С†РёСЏР»С‹Т›\nР¶У™РЅРµ С‚Р°Р·Р° РїР°Р№РґР°", "Р РµРЅС‚Р°Р±РµР»СЊРґС–Р»С–Рє\nРєУ©СЂСЃРµС‚РєС–С€С‚РµСЂС–", "Р—Р°Р»Р°Р»СЃС‹Р·РґС‹Т›\nРЅТЇРєС‚РµСЃС–"];
+const CARDS = ["Түсім, табыс\nжәне пайда", "Жалпы, операциялық\nжәне таза пайда", "Рентабельділік\nкөрсеткіштері", "Залалсыздық\nнүктесі"];
 
 const CARD_X0 = 80;
 const CARD_GAP = 28;
@@ -113,12 +113,12 @@ const Slide: React.FC = () => {
           transform: `translateY(${(1 - titleIn) * 20}px)`,
         }}
       >
-        <div style={{ fontSize: 26, fontWeight: 600, color: BLUE, letterSpacing: 2 }}>9-РўРђТљР«Р Р«Рџ</div>
+        <div style={{ fontSize: 26, fontWeight: 600, color: BLUE, letterSpacing: 2 }}>9-ТАҚЫРЫП</div>
         <div style={{ fontSize: 56, fontWeight: 600, lineHeight: 1.15, marginTop: 10, width: 1240 }}>
-          РљУ™СЃС–РїРѕСЂС‹РЅРЅС‹ТЈ С‚Р°Р±С‹СЃС‹ Р¶У™РЅРµ Т›Р°СЂР¶С‹Р»С‹Т› РЅУ™С‚РёР¶РµР»РµСЂС–
+          Кәсіпорынның табысы және қаржылық нәтижелері
         </div>
       </div>
-      {/* РќУ©РјС–СЂР»РµСЂ СЃС‹Р·С‹Т“С‹ */}
+      {/* Нөмірлер сызығы */}
       <div
         style={{
           position: "absolute",
@@ -168,7 +168,7 @@ const Slide: React.FC = () => {
                 height: CARD_H,
                 boxSizing: "border-box",
                 border: `3px solid ${BLUE}`,
-                background: `rgba(26,95,200,${0.07 * on + (done ? 0.02 : 0)})`,
+                background: `rgba(26,95,200,${0.1 * on + (done ? 0.025 : 0)})`,
                 padding: "70px 26px 0",
                 opacity: appear,
                 transform: `translateY(${(1 - appear) * 40}px) scale(${1 + on * 0.03})`,
@@ -178,7 +178,7 @@ const Slide: React.FC = () => {
               <div style={{ display: "flex", justifyContent: "center" }}>
                 <Icon i={i} />
               </div>
-              <div style={{ marginTop: 66, fontSize: 29, fontWeight: 600, lineHeight: 1.25, whiteSpace: "pre-line" }}>{txt}</div>
+              <div style={{ marginTop: 66, fontSize: 29, fontWeight: 600, lineHeight: 1.25, whiteSpace: "pre-line", color: on > 0.5 ? BLUE : INK }}>{txt}</div>
             </div>
           </React.Fragment>
         );
@@ -238,7 +238,7 @@ const Teacher: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const inn = spring({ frame: frame - 4, fps, config: { damping: 200 }, durationInFrames: 16 });
-  const H = 820; // РјТ±Т“Р°Р»С–РјРЅС–ТЈ РєУ©СЂС–РЅРµС‚С–РЅ Р±РёС–РєС‚С–РіС–
+  const H = 820; // мұғалімнің көрінетін биіктігі
   const W = (H * 959) / 1280;
   return (
     <div

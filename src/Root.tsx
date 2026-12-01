@@ -26,6 +26,7 @@ import { Mg5Composition } from "./videos/mg5/Mg5";
 import { Mg6Composition } from "./videos/mg6/Mg6";
 import { Mg7Composition } from "./videos/mg7/Mg7";
 import { KopirComposition } from "./videos/kopir/Kopir";
+import { SabakComposition } from "./videos/sabak/Sabak";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -58,6 +59,7 @@ export const RemotionRoot: React.FC = () => {
       <Mg6Composition />
       <Mg7Composition />
       <KopirComposition />
+      <SabakComposition />
     </>
   );
 };

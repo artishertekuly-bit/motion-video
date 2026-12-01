@@ -298,7 +298,7 @@ const Defs: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
         const now = isNow(ctx, times[i], times[i + 1] ?? exT);
         return (
           <Box key={i} ctx={ctx} at={times[i]} now={now} style={{
-            left: X0, top: 250 + i * 158, width: 660, height: 140, boxSizing: "border-box", borderRadius: 16, padding: "18px 22px",
+            left: X0, top: 240 + i * 176, width: 680, height: 162, boxSizing: "border-box", borderRadius: 16, padding: "16px 22px",
             background: now ? "#EEF4FF" : "#F7F9FC", border: `2px solid ${now ? BLUE : "#E1E7F0"}`, display: "flex", gap: 20,
           }}>
             <div style={{ width: 84, height: 84, borderRadius: 18, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, border: "2px solid #DCE5F3" }}>
@@ -306,7 +306,7 @@ const Defs: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 32, fontWeight: 700, color: BLUE }}>{r.term}</div>
-              <div style={{ fontSize: 23, color: INK, lineHeight: 1.3, marginTop: 4 }}>{r.desc}</div>
+              <div style={{ fontSize: 22, color: INK, lineHeight: 1.28, marginTop: 2 }}>{r.desc}</div>
               {r.formula ? (
                 <div style={{ display: "inline-block", marginTop: 8, fontSize: 21, fontWeight: 600, color: BLUE_D, background: "#DCE8FB", padding: "3px 12px", borderRadius: 8 }}>
                   {r.formula}
@@ -317,7 +317,7 @@ const Defs: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
         );
       })}
       <Box ctx={ctx} at={exT} now={isNow(ctx, exT, end)} style={{
-        left: 780, top: 250, width: 520, boxSizing: "border-box", borderRadius: 18, padding: "26px 28px", background: "#fff",
+        left: 800, top: 240, width: 500, boxSizing: "border-box", borderRadius: 18, padding: "26px 28px", background: "#fff",
         border: `3px dashed ${BLUE}`,
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -329,7 +329,7 @@ const Defs: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
           const a = ap(ctx, lt);
           return (
             <div key={i} style={{ marginTop: 26, opacity: a, transform: `translateX(${(1 - a) * 20}px)` }}>
-              <div style={{ fontSize: 30, fontWeight: 700, color: INK }}>{l.text}</div>
+              <div style={{ fontSize: 28, fontWeight: 700, color: INK, whiteSpace: "nowrap" }}>{l.text}</div>
               <div style={{ display: "inline-block", marginTop: 8, fontSize: 21, fontWeight: 600, color: "#fff", background: i === 0 ? BLUE : GREEN, padding: "3px 14px", borderRadius: 20 }}>
                 {l.tag}
               </div>
@@ -433,7 +433,7 @@ const Breakeven: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
     <>
       <Header ctx={ctx} s={s} />
       <div style={{ position: "absolute", left: X0, top: 240, opacity: ap(ctx, ct) }}>
-        <svg width={640} height={480} viewBox="-30 -20 660 480">
+        <svg width={650} height={440} viewBox="-20 -30 740 500">
           <path d={`M400 140 L600 0 L600 60 Z`} fill={GREEN} opacity={0.14 * draw} />
           <path d={`M0 420 L0 300 L400 140 Z`} fill={RED} opacity={0.12 * draw} />
           {L(0, 300, 600, 300, fixedOn ? BLUE : "#8E99AD", fixedOn ? 5 : 3, "10 9")}
@@ -448,8 +448,8 @@ const Breakeven: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
             <text x={606} y={64} fill="#E07A2E">Жалпы</text>
             <text x={606} y={86} fill="#E07A2E">шығын</text>
             <text x={606} y={306} fill="#8E99AD">Тұрақты</text>
-            <text x={470} y={70} fill={GREEN} fontSize={24} fontWeight={700}>ПАЙДА</text>
-            <text x={60} y={330} fill={RED} fontSize={24} fontWeight={700}>ЗАЛАЛ</text>
+            <text x={440} y={40} fill={GREEN} fontSize={24} fontWeight={700}>ПАЙДА</text>
+            <text x={18} y={334} fill={RED} fontSize={21} fontWeight={700}>ЗАЛАЛ</text>
             <text x={610} y={446} fill={MUTED} textAnchor="end">Сату көлемі →</text>
           </g>
           <text x={384} y={122} textAnchor="end" fontSize={21} fontWeight={700} fill={BLUE} opacity={dotA} fontFamily={fontFamily}>

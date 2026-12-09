@@ -186,9 +186,9 @@ const CiaSlide: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
   const outT = ctx.cue(s.outroCue);
   const outro = ctx.t >= outT - 0.1;
   const pts = [
-    [330, 60],
-    [80, 470],
-    [580, 470],
+    [330, 90],
+    [80, 430],
+    [580, 430],
   ];
   const draw = interpolate(ctx.t, [slideStart(ctx) + 0.8, slideStart(ctx) + 2.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const pulse = outro ? 1 + 0.04 * Math.sin((ctx.frame / FPS) * 6) : 1;

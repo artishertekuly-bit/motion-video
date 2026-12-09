@@ -187,8 +187,8 @@ const CiaSlide: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
   const outro = ctx.t >= outT - 0.1;
   const pts = [
     [330, 90],
-    [80, 430],
-    [580, 430],
+    [120, 430],
+    [540, 430],
   ];
   const draw = interpolate(ctx.t, [slideStart(ctx) + 0.8, slideStart(ctx) + 2.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const pulse = outro ? 1 + 0.04 * Math.sin((ctx.frame / FPS) * 6) : 1;
@@ -514,7 +514,7 @@ const BiometricSlide: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
             const a = pop(ctx, t0 + 0.2 + k * 0.18);
             return (
               <div key={k} style={{
-                width: c.items.length > 3 ? (CW - 52 - 16) / 2 : CW - 52, display: "flex", alignItems: "center", gap: 16, padding: "12px 14px", borderRadius: 14,
+                width: c.items.length > 3 ? (CW - 76 - 16) / 2 : CW - 76, display: "flex", alignItems: "center", gap: 16, padding: "12px 14px", borderRadius: 14,
                 background: "#F7F9FC", transform: `scale(${a})`, boxSizing: "border-box",
               }}>
                 <IconTile name={it.icon} size={70} color={color} bg="#fff" />
@@ -553,7 +553,7 @@ const BiometricSlide: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
 // ---------- 9. Шифрлау ----------
 const KZ = "АӘБВГҒДЕЁЖЗИЙКҚЛМНҢОӨПРСТУҰҮФХҺЦЧШЩЪЫІЬЭЮЯ";
 const CipherSlide: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
-  const dT = ctx.cue(s.diagramCue);
+  const dT = Math.min(ctx.cue(s.diagramCue), slideStart(ctx) + 0.8);
   const mT = ctx.cue(s.mapCue);
   const tT = ctx.cue(s.typesCue);
   const uT = s.uses.map((u: Any) => ctx.cue(u.cue));

@@ -203,8 +203,8 @@ const CiaSlide: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
         <svg width={680} height={560} viewBox="0 0 660 540">
           <path d={`M${pts[0]} L${pts[1]} L${pts[2]} Z`} fill={outro ? "#DCE8FB" : "#F3F7FD"} stroke={outro ? BLUE : "#9DB4DC"} strokeWidth={outro ? 7 : 5}
             strokeDasharray="1600" strokeDashoffset={1600 * (1 - draw)} strokeLinejoin="round" />
-          <text x={330} y={330} textAnchor="middle" fontFamily={fontFamily} fontSize={27} fontWeight={700} fill={INK} opacity={draw}>Ақпараттық</text>
-          <text x={330} y={364} textAnchor="middle" fontFamily={fontFamily} fontSize={27} fontWeight={700} fill={INK} opacity={draw}>қауіпсіздік</text>
+          <text x={330} y={318} textAnchor="middle" fontFamily={fontFamily} fontSize={27} fontWeight={700} fill={INK} opacity={draw}>Ақпараттық</text>
+          <text x={330} y={352} textAnchor="middle" fontFamily={fontFamily} fontSize={27} fontWeight={700} fill={INK} opacity={draw}>қауіпсіздік</text>
           {pts.map(([x, y], i) => {
             const on = ctx.t >= times[i] - 0.12;
             const k = pop(ctx, times[i]);

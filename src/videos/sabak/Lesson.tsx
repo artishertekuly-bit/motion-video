@@ -20,18 +20,18 @@ const RED = "#D0473B";
 const X0 = 80;
 const X1 = 1300;
 
-type W = { word: string; start: number; end: number; slide: number };
-type Timeline = { duration: number; slides: { start: number; speechStart: number; speechEnd: number }[]; words: W[] };
+export type W = { word: string; start: number; end: number; slide: number };
+export type Timeline = { duration: number; slides: { start: number; speechStart: number; speechEnd: number }[]; words: W[] };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-type Lesson = { id: string; label: string; title: string; slides: Any[] };
+export type Lesson = { id: string; label: string; title: string; slides: Any[] };
 
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}-]/gu, "");
 
 // ---------- контекст: уақыт пен cue ----------
-type Ctx = { t: number; frame: number; cue: (c: string | undefined) => number; slideIdx: number; L: Lesson; T: Timeline };
+export type Ctx = { t: number; frame: number; cue: (c: string | undefined) => number; slideIdx: number; L: Lesson; T: Timeline };
 
-const makeCue = (T: Timeline, slideIdx: number) => (c: string | undefined) => {
+export const makeCue = (T: Timeline, slideIdx: number) => (c: string | undefined) => {
   const s = T.slides[slideIdx];
   if (!c) return s.speechStart;
   const [w, nStr] = c.split("#");
@@ -44,17 +44,17 @@ const makeCue = (T: Timeline, slideIdx: number) => (c: string | undefined) => {
   return s.speechStart;
 };
 
-const ap = (ctx: Ctx, at: number, dur = 0.45) =>
+export const ap = (ctx: Ctx, at: number, dur = 0.45) =>
   spring({ frame: ctx.frame - Math.round((at - 0.12) * FPS), fps: FPS, config: { damping: 200 }, durationInFrames: Math.round(dur * FPS) });
 
-const pop = (ctx: Ctx, at: number) =>
+export const pop = (ctx: Ctx, at: number) =>
   spring({ frame: ctx.frame - Math.round((at - 0.12) * FPS), fps: FPS, config: { damping: 16, stiffness: 140 } });
 
 // «қазір айтылып жатқан» элементті белгілеу: at ≤ t < next
-const isNow = (ctx: Ctx, at: number, next: number) => ctx.t >= at - 0.12 && ctx.t < next - 0.12;
+export const isNow = (ctx: Ctx, at: number, next: number) => ctx.t >= at - 0.12 && ctx.t < next - 0.12;
 
 // ---------- иконкалар ----------
-const Icon: React.FC<{ name: string; size?: number; color?: string }> = ({ name, size = 72, color = BLUE }) => {
+export const Icon: React.FC<{ name: string; size?: number; color?: string }> = ({ name, size = 72, color = BLUE }) => {
   const p = { fill: "none", stroke: color, strokeWidth: 3.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   const g: Record<string, React.ReactNode> = {
     coins: (
@@ -224,7 +224,7 @@ const Box: React.FC<{ ctx: Ctx; at: number; now?: boolean; style?: React.CSSProp
   );
 };
 
-const Frac: React.FC<{ num: string; den: string; size?: number; tail?: string }> = ({ num, den, size = 26, tail = "× 100%" }) => (
+export const Frac: React.FC<{ num: string; den: string; size?: number; tail?: string }> = ({ num, den, size = 26, tail = "× 100%" }) => (
   <div style={{ display: "flex", alignItems: "center", gap: 14, justifyContent: "center" }}>
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", fontSize: size, fontWeight: 600 }}>
       <div style={{ padding: "0 8px 6px" }}>{num}</div>
@@ -692,7 +692,7 @@ const useChunks = (T: Timeline) =>
     return out;
   }, [T]);
 
-const Captions: React.FC<{ T: Timeline; t: number }> = ({ T, t }) => {
+export const Captions: React.FC<{ T: Timeline; t: number; top?: number; width?: number; size?: number }> = ({ T, t, top = 812, width = X1 + 40, size = 38 }) => {
   const chunks = useChunks(T);
   let c: W[] | undefined;
   for (let i = 0; i < chunks.length; i++) {
@@ -705,9 +705,9 @@ const Captions: React.FC<{ T: Timeline; t: number }> = ({ T, t }) => {
   }
   if (!c) return null;
   return (
-    <div style={{ position: "absolute", left: 0, width: X1 + 40, top: 812, display: "flex", justifyContent: "center", fontFamily }}>
+    <div style={{ position: "absolute", left: 0, width, top, display: "flex", justifyContent: "center", fontFamily }}>
       <div style={{
-        fontSize: 38, fontWeight: 500, padding: "14px 30px", borderRadius: 14, background: "rgba(255,255,255,0.96)",
+        fontSize: size, fontWeight: 500, padding: "14px 30px", borderRadius: 14, background: "rgba(255,255,255,0.96)",
         boxShadow: "0 6px 24px rgba(20,40,80,0.10)", display: "flex", gap: 12, maxWidth: 1240, flexWrap: "wrap", justifyContent: "center",
       }}>
         {c.map((w, i) => {

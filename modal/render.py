@@ -34,8 +34,11 @@ vol = modal.Volume.from_name("lesson-render", create_if_missing=True)
 
 def _pub_image(pub: str):
     # тек осы сабақтың public папкасы (басқа сабақтардың үлкен файлдары жүктелмейді)
+    # + басқа композициялар import ететін JSON-дар (Root.tsx бәрін жинайды), бірақ олардың медиасы емес
     rel = Path(pub).as_posix().split("public/", 1)[1]
-    return NODE_IMG.add_local_dir(HERE / pub, f"/app/public/{rel}")
+    return NODE_IMG.add_local_dir(
+        HERE / "public", "/app/public", ignore=lambda p: Path(p).suffix not in ("", ".json")
+    ).add_local_dir(HERE / pub, f"/app/public/{rel}")
 
 
 PUB = os.environ.get("LESSON_PUB", "public/inf09_sec")

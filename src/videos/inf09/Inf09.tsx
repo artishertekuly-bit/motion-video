@@ -398,7 +398,8 @@ const Flow3Slide: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
       {s.steps.map((c: Any, i: number) => {
         const on = nowList(ctx, [...times, bT], i);
         const x = X0 + i * (CW + GAP);
-        const arr = interpolate(ctx.t, [times[i + 1] - 0.6, times[i + 1] - 0.1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        const nxt = times[i + 1] ?? bT;
+        const arr = interpolate(ctx.t, [nxt - 0.6, nxt - 0.1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
         return (
           <React.Fragment key={i}>
             <Box ctx={ctx} t={times[i]} style={{ left: x, top: 220, width: CW, height: 380, padding: "26px 28px", ...card(on) }}>

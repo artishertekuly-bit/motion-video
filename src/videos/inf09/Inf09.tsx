@@ -145,6 +145,29 @@ const TitleSlide: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
         <div style={{ display: "inline-block", fontSize: 26, fontWeight: 700, color: "#fff", background: BLUE, padding: "8px 20px", borderRadius: 30 }}>{s.subtitle}</div>
         <div style={{ fontSize: 76, fontWeight: 800, color: INK, lineHeight: 1.08, marginTop: 26 }}>{s.title}</div>
       </div>
+      {s.teacher ? (() => {
+        const tT = ctx.cue(s.teacherCue);
+        const inA = ap(ctx, tT - 0.2);
+        const outA = ap(ctx, gT - 0.7, 0.4);
+        return (
+          <div style={{
+            position: "absolute", left: X0, top: 500, width: 760, display: "flex", alignItems: "center", gap: 26, padding: "26px 30px",
+            borderRadius: 22, background: BLUE_L, border: `3px solid ${BLUE}`, boxSizing: "border-box",
+            opacity: inA * (1 - outA), transform: `translateY(${(1 - inA) * 24 - outA * 16}px)`,
+          }}>
+            <div style={{ width: 112, height: 112, borderRadius: 56, background: BLUE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <svg width={70} height={70} viewBox="0 0 64 64">
+                <circle cx="32" cy="22" r="11" fill="#fff" />
+                <path d="M10 58c2-13 11-20 22-20s20 7 22 20z" fill="#fff" />
+              </svg>
+            </div>
+            <div>
+              <div style={{ fontSize: 24, fontWeight: 700, color: BLUE, letterSpacing: 2 }}>{s.teacherRole}</div>
+              <div style={{ fontSize: 52, fontWeight: 800, color: INK, marginTop: 4 }}>{s.teacher}</div>
+            </div>
+          </div>
+        );
+      })() : null}
       <div style={{ position: "absolute", left: X0, top: 470, width: 1080 }}>
         <Box ctx={ctx} t={gT - 0.3} style={{ position: "relative", fontSize: 24, fontWeight: 700, color: MUTED, letterSpacing: 2, marginBottom: 14 }}>
           САБАҚ МАҚСАТТАРЫ

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Видео-сабақ: lesson.json → әр слайдқа дауыс (ElevenLabs) → voice.mp3 + timeline.json.
+// slide.pauseAfter (сек) — дикторлық мәтіннен кейін қосымша үнсіздік (тест үшін ойлану уақыты).
 // Әр слайдтың аудиосы мәтін хэші бойынша кэштеледі: мәтін өзгермесе — қайта синтезделмейді (кредит кетпейді).
 //   node scripts/prep-lesson.mjs public/inf09_sec --dry     # тегін: payload + таңба саны, API шақырылмайды
 //   node scripts/prep-lesson.mjs public/inf09_sec --draft   # тегін: болжамды timeline (превью кадрлар үшін), voice жоқ
@@ -59,7 +60,7 @@ if (DRAFT) {
       t += d;
     }
     slides.push({ start: +(i === 0 ? 0 : st - GAP / 2).toFixed(3), speechStart: +st.toFixed(3), speechEnd: +t.toFixed(3) });
-    t += i < lesson.slides.length - 1 ? GAP : TAIL;
+    t += (i < lesson.slides.length - 1 ? GAP : TAIL) + (s.pauseAfter ?? 0);
   });
   writeTimeline(t, true);
   console.log(`draft timeline: ${t.toFixed(1)} s (estimated)`);
@@ -88,7 +89,7 @@ segs.forEach((s, i) => {
   for (const w of ws) words.push({ word: w.word, start: +(t + w.start).toFixed(3), end: +(t + w.end).toFixed(3), slide: i });
   parts.push(wav);
   t += d;
-  const g = i < segs.length - 1 ? GAP : TAIL;
+  const g = (i < segs.length - 1 ? GAP : TAIL) + (lesson.slides[i].pauseAfter ?? 0);
   parts.push(sil(`gap${i}`, g));
   t += g;
 });

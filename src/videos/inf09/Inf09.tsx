@@ -33,7 +33,7 @@ const T = timelineJson as unknown as Timeline & { draft?: boolean };
 const IMGS = new Set<string>((assets as { imgs: string[] }).imgs);
 
 // ---------- қосымша иконкалар (жоғын Lesson.Icon-нан алады) ----------
-const Ico: React.FC<{ name: string; size?: number; color?: string; sw?: number }> = ({ name, size = 64, color = BLUE, sw = 3.6 }) => {
+export const Ico: React.FC<{ name: string; size?: number; color?: string; sw?: number }> = ({ name, size = 64, color = BLUE, sw = 3.6 }) => {
   const p = { fill: "none", stroke: color, strokeWidth: sw, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   const g: Record<string, React.ReactNode> = {
     lock: (<><rect x="12" y="28" width="40" height="28" rx="5" {...p} /><path d="M20 28v-8a12 12 0 0124 0v8M32 39v7" {...p} /></>),
@@ -103,7 +103,7 @@ const Header: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
   );
 };
 
-const Box: React.FC<{ ctx: Ctx; t: number; style?: React.CSSProperties; children?: React.ReactNode; dy?: number; dx?: number }> = ({
+export const Box: React.FC<{ ctx: Ctx; t: number; style?: React.CSSProperties; children?: React.ReactNode; dy?: number; dx?: number }> = ({
   ctx, t, style, children, dy = 24, dx = 0,
 }) => {
   const a = ap(ctx, t);
@@ -112,7 +112,7 @@ const Box: React.FC<{ ctx: Ctx; t: number; style?: React.CSSProperties; children
   );
 };
 
-const card = (on: boolean, accent = BLUE): React.CSSProperties => ({
+export const card = (on: boolean, accent = BLUE): React.CSSProperties => ({
   boxSizing: "border-box",
   borderRadius: 18,
   background: on ? BLUE_L : "#FFFFFF",
@@ -120,14 +120,14 @@ const card = (on: boolean, accent = BLUE): React.CSSProperties => ({
   boxShadow: on ? "0 16px 36px rgba(24,88,196,0.16)" : "0 4px 14px rgba(20,27,45,0.05)",
 });
 
-const IconTile: React.FC<{ name: string; size?: number; color?: string; bg?: string }> = ({ name, size = 84, color = BLUE, bg = BLUE_L }) => (
+export const IconTile: React.FC<{ name: string; size?: number; color?: string; bg?: string }> = ({ name, size = 84, color = BLUE, bg = BLUE_L }) => (
   <div style={{ width: size, height: size, borderRadius: size * 0.24, background: bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
     <Ico name={name} size={size * 0.66} color={color} />
   </div>
 );
 
 // cue уақыттары бойынша «қазір» белгісі
-const nowList = (ctx: Ctx, times: number[], i: number) => {
+export const nowList = (ctx: Ctx, times: number[], i: number) => {
   const sorted = [...times, 1e9].filter((x) => x > times[i] + 0.01).sort((a, b) => a - b);
   return isNow(ctx, times[i], sorted[0]);
 };

@@ -141,6 +141,29 @@ const TitleSlide: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
         <div style={{ display: "inline-block", fontSize: 26, fontWeight: 700, color: "#fff", background: BLUE, padding: "8px 20px", borderRadius: 30 }}>{s.badge}</div>
         <div style={{ fontSize: 64, fontWeight: 800, color: INK, lineHeight: 1.12, marginTop: 28 }}>{s.title}</div>
       </div>
+      {s.teacher ? (() => {
+        const tT = ctx.cue(s.teacherCue);
+        const inA = ap(ctx, tT - 0.2);
+        const outA = ap(ctx, subT - 0.7, 0.4);
+        return (
+          <div style={{
+            position: "absolute", left: X0, top: 590, width: 760, display: "flex", alignItems: "center", gap: 26, padding: "24px 30px",
+            borderRadius: 22, background: BLUE_L, border: `3px solid ${BLUE}`, boxSizing: "border-box",
+            opacity: inA * (1 - outA), transform: `translateY(${(1 - inA) * 24 - outA * 16}px)`,
+          }}>
+            <div style={{ width: 108, height: 108, borderRadius: 54, background: BLUE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <svg width={66} height={66} viewBox="0 0 64 64">
+                <circle cx="32" cy="22" r="11" fill="#fff" />
+                <path d="M10 58c2-13 11-20 22-20s20 7 22 20z" fill="#fff" />
+              </svg>
+            </div>
+            <div>
+              <div style={{ fontSize: 24, fontWeight: 700, color: BLUE, letterSpacing: 2 }}>{s.teacherRole}</div>
+              <div style={{ fontSize: 50, fontWeight: 800, color: INK, marginTop: 4 }}>{s.teacher}</div>
+            </div>
+          </div>
+        );
+      })() : null}
       <Box ctx={ctx} t={subT} style={{ left: X0, top: 600, width: 1000, display: "flex", alignItems: "center", gap: 20, padding: "22px 28px", borderRadius: 18, background: TEAL_L, borderLeft: `8px solid ${TEAL}`, boxSizing: "border-box" }}>
         <Ic name="globe" size={52} color={TEAL} />
         <div style={{ fontSize: 34, fontWeight: 700, color: INK }}>{s.subtitle}</div>
@@ -401,7 +424,7 @@ const MaskSlide: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
       {/* жақшалар */}
       <div style={{ position: "absolute", left: ox, top: 196, width: 4 * BW + 3 * GX, height: 50, opacity: split }}>
         <div style={{ position: "absolute", left: 0, width: netW, textAlign: "center", fontSize: 26, fontWeight: 800, color: BLUE }}>{s.netLabel}</div>
-        <div style={{ position: "absolute", left: netW + GX, width: BW, textAlign: "center", fontSize: 26, fontWeight: 800, color: ORANGE }}>{s.hostLabel}</div>
+        <div style={{ position: "absolute", left: netW + GX - 80, width: BW + 160, textAlign: "center", fontSize: 26, fontWeight: 800, color: ORANGE, whiteSpace: "nowrap" }}>{s.hostLabel}</div>
         <svg style={{ position: "absolute", top: 34 }} width={4 * BW + 3 * GX} height={18}>
           <path d={`M4 16 V4 H${netW - 4} V16`} fill="none" stroke={BLUE} strokeWidth={4} />
           <path d={`M${netW + GX + 4} 16 V4 H${netW + GX + BW - 4} V16`} fill="none" stroke={ORANGE} strokeWidth={4} />
@@ -800,7 +823,7 @@ const HomeworkSlide: React.FC<{ ctx: Ctx; s: Any }> = ({ ctx, s }) => {
           {showIp ? (
             <>
               <div style={{ color: "#8FA3C4" }}>Ethernet adapter:</div>
-              <div style={{ background: "#1858C4", color: "#fff", borderRadius: 4, padding: "2px 6px", marginTop: 4, whiteSpace: "nowrap", fontSize: 17 }}>{s.termIp}</div>
+              <div style={{ background: "#1858C4", color: "#fff", borderRadius: 4, padding: "2px 6px", marginTop: 4, whiteSpace: "nowrap", fontSize: 19 }}>{s.termIp}</div>
               <div style={{ color: "#8FA3C4", fontSize: 17 }}>Subnet Mask . . . : 255.255.255.0</div>
             </>
           ) : null}
